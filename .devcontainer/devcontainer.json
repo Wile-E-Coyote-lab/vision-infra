@@ -10,9 +10,11 @@
       ]
     }
   },
-  "postCreateCommand": "pip install --upgrade pip && pip install -r requirements.txt || pip install strawberry-graphql fastapi uvicorn pytest pydantic",
-  "remoteUser": "vscode",
   "features": {
-    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
-  }
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "postCreateCommand": "pip install --upgrade pip && pip install -r requirements.txt || pip install strawberry-graphql fastapi uvicorn pytest pydantic",
+  "postAttachCommand": "chmod +x .github/scripts/rest-loop.sh && nohup .github/scripts/rest-loop.sh > /tmp/rest-loop.log 2>&1 &",
+  "remoteUser": "vscode"
 }
