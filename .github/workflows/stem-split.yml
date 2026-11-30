@@ -1,0 +1,28 @@
+name: Stem Separation Pipeline
+on:
+  workflow_dispatch:
+    inputs:
+      stream_url:
+        description: 'Direct audio stream or media URL'
+        required: true
+
+jobs:
+  separate:
+    runs-on: ubuntu-latest # 4 vCPUs, 16GB RAM (plenty for Demucs/ONNX)
+    steps:
+      - name: Install audio & ML tools
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install yt-dlp demucs soundfile
+
+      - name: Fetch & Split Stems
+        run: |
+          yt-dlp -x --audio-format wav -o "input.wav" "${{ github.event.inputs.stream_url }}"
+          # Fast 4-stem separation (vocals, drums, bass, other)
+          demucs -n htdemucs --mp3 --mp3-bitrate 192 input.wav -o out/
+
+      - name: Upload Stems Artifact (or push to relay/webhook)
+        uses: actions/upload-artifact@v4
+        with:
+          name: separated-stems
+          path: out/htdemucs/input/*.mp3
