@@ -1,0 +1,36 @@
+name: GitOps Governance & Hygiene Gate
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  governance-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Full History
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set Up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Validate Contract & Run Tests
+        run: |
+          python3 tools/validate.py --check
+          python3 -m unittest discover -s tests
+
+      - name: Block Tracked .bak / .broken Files
+        run: |
+          BAD=$(git ls-files '*.bak' '*.bak.*' '*.broken')
+          if [ -n "$BAD" ]; then
+            echo "Found forbidden backup/broken files: $BAD"
+            exit 1
+          fi
